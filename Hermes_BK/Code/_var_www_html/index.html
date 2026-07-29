@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>後台管理系統</title>
+  <link rel="stylesheet" href="./layui/css/layui.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="layui-layout-body">
+
+<div class="layui-layout layui-layout-admin">
+
+  <!-- 側邊欄 -->
+  <div class="layui-side admin-side">
+    <div class="layui-side-scroll">
+      <div class="layui-logo">後台管理系統</div>
+      <ul class="layui-nav layui-nav-tree" lay-filter="sideNav" lay-shrink="all">
+        <li class="layui-nav-item layui-nav-itemed">
+          <a href="javascript:;" lay-href="javascript:;">
+            <i class="layui-icon layui-icon-home"></i>&nbsp; 儀表板
+          </a>
+        </li>
+        <li class="layui-nav-item">
+          <a href="javascript:;" lay-href="javascript:;">
+            <i class="layui-icon layui-icon-user"></i>&nbsp; 使用者管理
+          </a>
+        </li>
+        <li class="layui-nav-item">
+          <a href="javascript:;" lay-href="javascript:;">
+            <i class="layui-icon layui-icon-set"></i>&nbsp; 系統設定
+          </a>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 頂部導航 -->
+  <div class="layui-header admin-header">
+    <div class="layui-logo">後台管理系統</div>
+    <div class="header-right">
+      <span class="header-user" id="headerUser"></span>
+      <button type="button" class="layui-btn layui-btn-sm" id="logoutBtn">
+        <i class="layui-icon layui-icon-logout"></i>&nbsp; 登出
+      </button>
+    </div>
+  </div>
+
+  <!-- 主內容區 -->
+  <div class="layui-body admin-body" id="mainContent">
+    <!-- 儀表板內容 -->
+    <div id="dashboardPanel">
+      <!-- 統計卡片 -->
+      <div class="layui-row layui-col-space15" id="statCards">
+        <div class="layui-col-md3">
+          <div class="layui-card stat-card">
+            <div class="layui-card-header">總使用者數</div>
+            <div class="layui-card-body">
+              <div class="stat-icon"><i class="layui-icon layui-icon-user" style="color:#1e9fff;"></i></div>
+              <div class="stat-value" id="statTotalUsers">—</div>
+              <div class="stat-label">已註冊使用者</div>
+            </div>
+          </div>
+        </div>
+        <div class="layui-col-md3">
+          <div class="layui-card stat-card">
+            <div class="layui-card-header">今日訪客</div>
+            <div class="layui-card-body">
+              <div class="stat-icon"><i class="layui-icon layui-icon-group" style="color:#5fb878;"></i></div>
+              <div class="stat-value" id="statTodayVisitors">—</div>
+              <div class="stat-label">今日訪客數</div>
+            </div>
+          </div>
+        </div>
+        <div class="layui-col-md3">
+          <div class="layui-card stat-card">
+            <div class="layui-card-header">系統狀態</div>
+            <div class="layui-card-body">
+              <div class="stat-icon"><i class="layui-icon layui-icon-ok-circle" style="color:#16b777;"></i></div>
+              <div class="stat-value status-online" id="statSystemStatus">—</div>
+              <div class="stat-label">系統運行中</div>
+            </div>
+          </div>
+        </div>
+        <div class="layui-col-md3">
+          <div class="layui-card stat-card">
+            <div class="layui-card-header">最後登入時間</div>
+            <div class="layui-card-body">
+              <div class="stat-icon"><i class="layui-icon layui-icon-time" style="color:#ffb800;"></i></div>
+              <div class="stat-value" style="font-size:18px;" id="statLastLogin">—</div>
+              <div class="stat-label">最近登入</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 使用者表格 -->
+      <div class="layui-card table-container">
+        <div class="layui-card-header">使用者列表</div>
+        <div class="layui-card-body">
+          <table class="layui-table" id="userTable" lay-filter="userTable"></table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 底部 -->
+  <div class="layui-footer" style="text-align:center;color:#999;font-size:12px;">
+    © 2025 後台管理系統 v1.0
+  </div>
+</div>
+
+<script src="./layui/js/layui.js"></script>
+<script src="js/common.js"></script>
+<script>
+layui.use(['element', 'table', 'layer', 'jquery'], function () {
+  var element = layui.element;
+  var table = layui.table;
+  var layer = layui.layer;
+  var $ = layui.jquery;
+  
+  // 將 layui 的 jQuery 掛載到全域 $，讓 common.js 的 $.ajax() 能正常運作
+  window.$ = $;
+
+  // ---- Token 驗證 ----
+  verifyToken(function () {
+    initDashboard();
+  });
+
+  // ---- 顯示使用者名稱 ----
+  var user = getCurrentUser();
+  if (user && user.username) {
+    $('#headerUser').text('歡迎，' + user.username);
+  }
+
+  // ---- 登出 ----
+  $('#logoutBtn').on('click', function () {
+    layer.confirm('確定要登出嗎？', { icon: 3, title: '提示' }, function (index) {
+      layer.close(index);
+      doLogout(function () {
+        layer.msg('已登出', { icon: 1 });
+      });
+    });
+  });
+
+  // ---- 初始化儀表板 ----
+  function initDashboard() {
+    loadDashboardStats();
+    renderUserTable();
+  }
+
+  // ---- 載入儀表板統計 ----
+  function loadDashboardStats() {
+    apiDashboard().done(function (res) {
+      if (res && res.code === 0 && res.data) {
+        var d = res.data;
+        // 統計卡片 — 後端回傳的是 [{stat, value}, ...] 陣列
+        var statsMap = {};
+        for (var i = 0; i < d.length; i++) {
+          statsMap[d[i].stat] = d[i].value;
+        }
+        // 總使用者數
+        $('#statTotalUsers').text(statsMap['總使用者數'] != null ? statsMap['總使用者數'] : '—');
+        $('#statTodayVisitors').text('—');
+        // 系統狀態
+        if (statsMap['系統狀態']) {
+          var statusEl = $('#statSystemStatus');
+          statusEl.text(statsMap['系統狀態']);
+        } else {
+          $('#statSystemStatus').text('—');
+        }
+        // 最後登入時間
+        $('#statLastLogin').text(statsMap['最後登入時間'] ? formatDate(statsMap['最後登入時間']) : '—');
+      } else {
+        layer.msg('無法載入儀表板資料', { icon: 2 });
+      }
+    }).fail(function () {
+      layer.msg('伺服器錯誤，無法載入儀表板', { icon: 2 });
+    });
+  }
+
+  // ---- 渲染使用者表格 ----
+  function renderUserTable() {
+    table.render({
+      elem: '#userTable',
+      url: '/api/users.php',
+      method: 'GET',
+      parseData: function (res) {
+        return {
+          code: res.code === 0 ? 0 : -1,
+          msg: res.msg || '',
+          count: res.count || 0,
+          data: res.data || []
+        };
+      },
+      cols: [[
+        { field: 'id', title: 'ID', width: 80, sort: true, align: 'center' },
+        { field: 'username', title: '帳號', minWidth: 120 },
+        { field: 'role', title: '角色', width: 120, align: 'center' },
+        { field: 'status', title: '狀態', width: 100, align: 'center',
+          templet: function (d) {
+            return d.status === 'active'
+              ? '<span style="color:#009688;">● 啟用</span>'
+              : '<span style="color:#ff5722;">● 停用</span>';
+          }
+        },
+        { field: 'created_at', title: '建立時間', width: 180, templet: function (d) {
+          return d.created_at ? formatDate(d.created_at) : '—';
+        }}
+      ]],
+      page: true,
+      limit: 10,
+      limits: [10, 20, 50],
+      text: { none: '目前沒有使用者資料' }
+    });
+  }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,104 @@
+{
+  "project": "通用可擴充功能的後台系統",
+  "version": "1.0.0",
+  "base_url": "/api/",
+  "endpoints": [
+    {
+      "id": "login",
+      "method": "POST",
+      "path": "/api/login.php",
+      "description": "使用者登入 — 驗證帳號密碼，回傳 JWT token",
+      "request": {
+        "content_type": "application/json",
+        "body": {
+          "username": "string (required)",
+          "password": "string (required)"
+        }
+      },
+      "response_success": {
+        "code": 0,
+        "msg": "登入成功",
+        "data": {
+          "token": "string (JWT)",
+          "user": {
+            "id": "int",
+            "username": "string",
+            "role": "string"
+          }
+        }
+      },
+      "response_error": {
+        "code": 1,
+        "msg": "帳號或密碼錯誤"
+      }
+    },
+    {
+      "id": "verify",
+      "method": "GET",
+      "path": "/api/verify.php",
+      "description": "驗證 Token — 檢查登入狀態",
+      "request": {
+        "headers": {
+          "Authorization": "Bearer <token>"
+        },
+        "query": {
+          "token": "string (query string fallback)"
+        }
+      },
+      "response_success": {
+        "code": 0,
+        "msg": "success",
+        "data": {
+          "user": {
+            "id": "int",
+            "username": "string",
+            "role": "string"
+          }
+        }
+      },
+      "response_unauthorized": {
+        "code": 401,
+        "msg": "未登入或 token 已過期"
+      }
+    },
+    {
+      "id": "logout",
+      "method": "POST",
+      "path": "/api/logout.php",
+      "description": "使用者登出 — 使 token 失效",
+      "request": {
+        "headers": {
+          "Authorization": "Bearer <token>"
+        }
+      },
+      "response_success": {
+        "code": 0,
+        "msg": "登出成功"
+      }
+    },
+    {
+      "id": "dashboard",
+      "method": "GET",
+      "path": "/api/dashboard.php",
+      "description": "儀表板資料 — 系統統計資訊",
+      "request": {
+        "headers": {
+          "Authorization": "Bearer <token>"
+        },
+        "query": {
+          "token": "string (query string fallback)"
+        }
+      },
+      "response_success": {
+        "code": 0,
+        "msg": "success",
+        "data": {
+          "total_users": "int",
+          "today_visits": "int",
+          "system_status": "string",
+          "last_login": "string"
+        }
+      }
+    }
+  ]
+}

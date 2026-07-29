@@ -1,0 +1,62 @@
+{
+  "project": "通用可擴充功能的後台系統",
+  "version": "1.0.0",
+  "tasks": [
+    {
+      "id": "task-001",
+      "title": "後端 API + DB Schema — 登入/驗證/登出/儀表板/使用者列表",
+      "assignee": "jl_php",
+      "status": "DONE",
+      "description": "建立 users 資料表、seed 資料、API 端點 (login/verify/logout/dashboard/users)",
+      "files_expected": [
+        "src/config/.env",
+        "src/config/schema.sql",
+        "src/config/db.php",
+        "src/config/auth.php",
+        "src/config/.env.example",
+        "src/api/login.php",
+        "src/api/verify.php",
+        "src/api/logout.php",
+        "src/api/dashboard.php",
+        "src/api/users.php"
+      ]
+    },
+    {
+      "id": "task-002",
+      "title": "前端登入頁面 — layui 表單",
+      "assignee": "jl_ui",
+      "status": "DONE",
+      "description": "login.html — layui 登入表單，Ajax 呼叫 /api/login.php，localStorage 儲存 token",
+      "files_expected": [
+        "src/public/login.html"
+      ]
+    },
+    {
+      "id": "task-003",
+      "title": "前端後台主頁 — layui 佈局 + 表格",
+      "assignee": "jl_ui",
+      "status": "DONE",
+      "description": "index.html — layui 左右佈局 (側邊欄+主內容)，儀表板統計卡片，使用者表格 (table.render)，token 驗證導航",
+      "files_expected": [
+        "src/public/index.html",
+        "src/public/css/style.css",
+        "src/public/js/common.js"
+      ]
+    },
+    {
+      "id": "task-004",
+      "title": "佈署至測試環境 — 含離線化驗證",
+      "assignee": "jl_lead",
+      "status": "DONE",
+      "description": "佈署至測試環境前必須執行 deployment-offline-verification 技能檢查（CDN 掃描、外部 URL 檢查、本地檔案完整性），任一未通過則中止佈署",
+      "files_expected": [
+        "src/public/layui/css/layui.css",
+        "src/public/layui/js/layui.js",
+        "src/public/layui/font/iconfont.eot",
+        "src/public/layui/font/iconfont.ttf",
+        "src/public/layui/font/iconfont.woff",
+        "src/public/layui/font/iconfont.woff2"
+      ]
+    }
+  ]
+}
