@@ -1,102 +1,59 @@
 {
-  "project": "通用可擴充功能的後台系統",
-  "version": "1.0.0",
-  "base_url": "/api/",
+  "spec_version": "1.0.0",
+  "base_url": "/api",
   "endpoints": [
     {
-      "id": "login",
+      "id": "auth-login",
       "method": "POST",
-      "path": "/api/login.php",
-      "description": "使用者登入 — 驗證帳號密碼，回傳 JWT token",
+      "path": "/auth/login.php",
+      "description": "User login with username/password. Returns session on success.",
       "request": {
-        "content_type": "application/json",
+        "content_type": "application/x-www-form-urlencoded",
         "body": {
-          "username": "string (required)",
-          "password": "string (required)"
+          "username": "string (required, min 3 chars)",
+          "password": "string (required, min 6 chars)"
         }
       },
       "response_success": {
         "code": 0,
-        "msg": "登入成功",
+        "msg": "login_success",
         "data": {
-          "token": "string (JWT)",
-          "user": {
-            "id": "int",
-            "username": "string",
-            "role": "string"
-          }
+          "user_id": "int",
+          "username": "string",
+          "role": "string"
         }
       },
       "response_error": {
-        "code": 1,
-        "msg": "帳號或密碼錯誤"
+        "code": 1001,
+        "msg": "錯誤訊息 (帳密錯誤 / 參數缺失)"
       }
     },
     {
-      "id": "verify",
-      "method": "GET",
-      "path": "/api/verify.php",
-      "description": "驗證 Token — 檢查登入狀態",
-      "request": {
-        "headers": {
-          "Authorization": "Bearer <token>"
-        },
-        "query": {
-          "token": "string (query string fallback)"
-        }
-      },
-      "response_success": {
-        "code": 0,
-        "msg": "success",
-        "data": {
-          "user": {
-            "id": "int",
-            "username": "string",
-            "role": "string"
-          }
-        }
-      },
-      "response_unauthorized": {
-        "code": 401,
-        "msg": "未登入或 token 已過期"
-      }
-    },
-    {
-      "id": "logout",
+      "id": "auth-logout",
       "method": "POST",
-      "path": "/api/logout.php",
-      "description": "使用者登出 — 使 token 失效",
+      "path": "/auth/logout.php",
+      "description": "Destroy session, log out user.",
       "request": {
-        "headers": {
-          "Authorization": "Bearer <token>"
-        }
+        "auth_required": true
       },
       "response_success": {
         "code": 0,
-        "msg": "登出成功"
+        "msg": "logout_success"
       }
     },
     {
-      "id": "dashboard",
+      "id": "auth-check",
       "method": "GET",
-      "path": "/api/dashboard.php",
-      "description": "儀表板資料 — 系統統計資訊",
-      "request": {
-        "headers": {
-          "Authorization": "Bearer <token>"
-        },
-        "query": {
-          "token": "string (query string fallback)"
-        }
-      },
+      "path": "/auth/check.php",
+      "description": "Check current login status. Returns user info if logged in.",
       "response_success": {
         "code": 0,
-        "msg": "success",
+        "msg": "ok",
         "data": {
-          "total_users": "int",
-          "today_visits": "int",
-          "system_status": "string",
-          "last_login": "string"
+          "is_logged_in": "bool",
+          "user_id": "int|null",
+          "username": "string|null",
+          "role": "string|null"
         }
       }
     }

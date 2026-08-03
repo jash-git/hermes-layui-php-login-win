@@ -200,8 +200,10 @@ git add -A && git commit -m "feat: complete [feature name] implementation"
 - "Add JWT token generation"
 - "Create registration endpoint"
 
-## Red Flags — Never Do These
+## Dispatch Pitfalls — What NOT to Do
 
+- **NEVER use `hermes --profile <name> "task"` to dispatch subagents.** This CLI invocation fails silently (exit code 2) and never runs the target profile's persona. Always use `delegate_task` — it is the only reliable dispatch mechanism.
+- **NEVER let a stalled subagent block the entire workflow.** If a subagent has not updated deliverables after 9+ minutes (3 watchdog checks), either self-review the current state and re-dispatch, or dispatch a fresh subagent with a clearer prompt. Do not wait indefinitely.
 - Start implementation without a plan
 - Skip reviews (spec compliance OR code quality)
 - Proceed with unfixed critical/important issues

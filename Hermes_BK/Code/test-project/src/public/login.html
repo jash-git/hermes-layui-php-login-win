@@ -3,95 +3,107 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>登入 — 後台管理系統</title>
-  <link rel="stylesheet" href="./layui/css/layui.css">
+  <title>登入 — 通用後台系統</title>
+  <link rel="stylesheet" href="lib/layui/css/layui.css">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+  <div class="login-wrapper">
+    <div class="layui-card login-card">
+      <div class="layui-card-header">
+        <h2>系統登入</h2>
+      </div>
+      <div class="layui-card-body">
+        <form class="layui-form" lay-filter="loginForm">
+          <!-- 帳號 -->
+          <div class="layui-form-item">
+            <label class="layui-form-label">帳號</label>
+            <div class="layui-input-block">
+              <input type="text" name="username" lay-verify="required" placeholder="請輸入帳號" autocomplete="off" class="layui-input">
+            </div>
+          </div>
 
-<div class="login-wrapper">
-  <div class="layui-card login-card">
-    <div class="layui-card-header">後台管理系統</div>
-    <div class="layui-card-body">
-      <form class="layui-form" lay-filter="loginForm">
-        <div class="layui-form-item">
-          <label class="layui-form-label">帳號</label>
-          <div class="layui-input-block">
-            <input type="text" name="username" lay-verify="required" placeholder="請輸入帳號" autocomplete="off" class="layui-input" autofocus>
+          <!-- 密碼 -->
+          <div class="layui-form-item">
+            <label class="layui-form-label">密碼</label>
+            <div class="layui-input-block">
+              <input type="password" name="password" lay-verify="required" placeholder="請輸入密碼" autocomplete="off" class="layui-input">
+            </div>
           </div>
-        </div>
-        <div class="layui-form-item">
-          <label class="layui-form-label">密碼</label>
-          <div class="layui-input-block">
-            <input type="password" name="password" lay-verify="required" placeholder="請輸入密碼" autocomplete="off" class="layui-input">
+
+          <!-- 登入按鈕 -->
+          <div class="layui-form-item">
+            <div class="layui-input-block">
+              <button type="submit" class="layui-btn login-btn" lay-submit lay-filter="loginSubmit">登入</button>
+            </div>
           </div>
-        </div>
-        <div class="layui-form-item">
-          <div class="layui-input-block">
-            <button type="button" class="layui-btn layui-form" lay-submit lay-filter="loginBtn">登 入</button>
-          </div>
-        </div>
-      </form>
+        </form>
+      </div>
     </div>
-    <div class="login-footer">© 2025 後台管理系統 v1.0</div>
   </div>
-</div>
+  <div class="login-footer">
+    <span>&copy; 2025 通用後台系統. All rights reserved.</span>
+  </div>
 
-<script src="./layui/js/layui.js"></script>
-<script src="js/common.js"></script>
-<script>
-layui.use(['form', 'jquery'], function () {
-  var form = layui.form;
-  var $ = layui.jquery;
-  
-  // 將 layui 的 jQuery 掛載到全域 $，讓 common.js 的 $.ajax() 能正常運作
-  window.$ = $;
+  <script src="lib/layui/layui.js"></script>
+  <script>
+    layui.use(['form', 'layer'], function () {
+      var form = layui.form;
+      var layer = layui.layer;
 
-  // 如果已登入，直接跳轉到後台
-  if (hasToken()) {
-    location.href = 'index.html';
-  }
+      // 自訂驗證規則
+      form.verify({
+        required: function (value, item) {
+          if (!value || !value.trim()) {
+            return '此欄位為必填';
+          }
+        }
+      });
 
-  // 登入處理邏輯（登入按鈕與 Enter 鍵共用）
-  function doLogin() {
-    var field = form.val('loginForm');
-    if (!field || !field.username || !field.password) {
-      layui.layer.msg('請填寫帳號與密碼', { icon: 2 });
-      return;
-    }
-    var btn = $('.layui-form[lay-filter="loginBtn"] button');
-    btn.prop('disabled', true).html('<i class="layui-icon layui-icon-loading layui-anim layui-anim-rotate layui-anim-loop"></i> 登入中...');
-    apiLogin(field.username, field.password).done(function (res) {
-      if (res && res.code === 0) {
-        var token = res.data && res.data.token;
-        var user = res.data && res.data.user;
-        if (token) localStorage.setItem('admin_token', token);
-        if (user) localStorage.setItem('admin_user', JSON.stringify(user));
-        location.href = 'index.html';
-      } else {
-        layui.layer.msg(res && res.msg ? res.msg : '登入失敗，請檢查帳號密碼', { icon: 2 });
-        btn.prop('disabled', false).html('登 入');
+      // 表單送出
+      form.on('submit(loginSubmit)', function (data) {
+        var btn = document.querySelector('.login-btn');
+        btn.disabled = true;
+        btn.innerHTML = '<i class="layui-icon layui-icon-loading layui-anim layui-anim-rotate layui-anim-loop"></i> 登入中...';
+
+        layui.$.ajax({
+          url: '/api/auth/login.php',
+          type: 'POST',
+          contentType: 'application/json',
+          data: JSON.stringify(data.field),
+          dataType: 'json',
+          success: function (res) {
+            if (res.code === 0 || res.success) {
+              // 儲存 session token
+              if (res.data && res.data.token) {
+                sessionStorage.setItem('token', res.data.token);
+              }
+              sessionStorage.setItem('isLoggedIn', 'true');
+              sessionStorage.setItem('username', data.field.username);
+              layer.msg('登入成功！', { icon: 1, time: 800 }, function () {
+                window.location.href = 'index.html';
+              });
+            } else {
+              layer.msg(res.msg || '登入失敗，請檢查帳號密碼', { icon: 2 });
+              btn.disabled = false;
+              btn.innerHTML = '登入';
+            }
+          },
+          error: function () {
+            layer.msg('伺服器連線失敗，請稍後再試', { icon: 2 });
+            btn.disabled = false;
+            btn.innerHTML = '登入';
+          }
+        });
+
+        return false; // 阻止表單預設送出
+      });
+
+      // 如果已經登入，直接跳轉到首頁
+      if (sessionStorage.getItem('isLoggedIn') === 'true') {
+        window.location.href = 'index.html';
       }
-    }).fail(function () {
-      layui.layer.msg('伺服器錯誤，請稍後再試', { icon: 2 });
-      btn.prop('disabled', false).html('登 入');
     });
-  }
-
-  // 監聽登入按鈕
-  form.on('submit(loginBtn)', function () {
-    doLogin();
-    return false;
-  });
-
-  // 監聽 Enter 鍵觸發登入
-  $('body').on('keydown', function (e) {
-    if (e.key === 'Enter' && $(e.target).is('input')) {
-      e.preventDefault();
-      doLogin();
-    }
-  });
-});
-</script>
+  </script>
 </body>
 </html>

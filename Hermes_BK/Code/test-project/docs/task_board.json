@@ -1,62 +1,46 @@
 {
-  "project": "通用可擴充功能的後台系統",
+  "project": "universal-admin-panel",
   "version": "1.0.0",
   "tasks": [
     {
-      "id": "task-001",
-      "title": "後端 API + DB Schema — 登入/驗證/登出/儀表板/使用者列表",
+      "id": "TASK-001",
+      "title": "後端：登入 API + DB Schema + .env 連線",
       "assignee": "jl_php",
       "status": "DONE",
-      "description": "建立 users 資料表、seed 資料、API 端點 (login/verify/logout/dashboard/users)",
-      "files_expected": [
-        "src/config/.env",
-        "src/config/schema.sql",
-        "src/config/db.php",
-        "src/config/auth.php",
-        "src/config/.env.example",
-        "src/api/login.php",
-        "src/api/verify.php",
-        "src/api/logout.php",
-        "src/api/dashboard.php",
-        "src/api/users.php"
-      ]
+      "description": "建立 users 資料表 (id, username, password_hash, role, created_at)。實作 auth/login.php (POST 登入), auth/logout.php (POST 登出), auth/check.php (GET 檢查登入狀態)。使用 PDO 預處理，密碼使用 password_hash/password_verify。從 .env 讀取連線參數。",
+      "deliverables": ["src/config/schema.sql", "src/api/auth/login.php", "src/api/auth/logout.php", "src/api/auth/check.php"]
     },
     {
-      "id": "task-002",
-      "title": "前端登入頁面 — layui 表單",
+      "id": "TASK-002",
+      "title": "前端：登入頁面 + index.html 主框架",
       "assignee": "jl_ui",
       "status": "DONE",
-      "description": "login.html — layui 登入表單，Ajax 呼叫 /api/login.php，localStorage 儲存 token",
-      "files_expected": [
-        "src/public/login.html"
-      ]
+      "description": "建立 login.html (layui 登入表單，含表單驗證，POST 到 /api/auth/login.php)。建立 index.html (後台主框架，含側邊欄導航 + iframe 內容區，未登入時導向 login.html)。",
+      "deliverables": ["src/public/login.html", "src/public/index.html"]
     },
     {
-      "id": "task-003",
-      "title": "前端後台主頁 — layui 佈局 + 表格",
+      "id": "TASK-003",
+      "title": "前端：CDN 資源改為本地檔案（離線/內網支援）",
       "assignee": "jl_ui",
       "status": "DONE",
-      "description": "index.html — layui 左右佈局 (側邊欄+主內容)，儀表板統計卡片，使用者表格 (table.render)，token 驗證導航",
-      "files_expected": [
-        "src/public/index.html",
-        "src/public/css/style.css",
-        "src/public/js/common.js"
-      ]
+      "description": "將 layui CSS/JS 從 CDN 引用改為本地檔案。jQuery 由 layui.js 內建（bundled），不需額外下載。確保離線/內網環境可正常運作。",
+      "deliverables": ["src/public/lib/layui/css/layui.css", "src/public/lib/layui/layui.js", "src/public/lib/layui/font/iconfont.eot", "src/public/lib/layui/font/iconfont.svg", "src/public/lib/layui/font/iconfont.ttf", "src/public/lib/layui/font/iconfont.woff", "src/public/lib/layui/font/iconfont.woff2"]
     },
     {
-      "id": "task-004",
-      "title": "佈署至測試環境 — 含離線化驗證",
-      "assignee": "jl_lead",
+      "id": "TASK-004",
+      "title": "後端：用戶管理 CRUD API (users.php)",
+      "assignee": "jl_php",
       "status": "DONE",
-      "description": "佈署至測試環境前必須執行 deployment-offline-verification 技能檢查（CDN 掃描、外部 URL 檢查、本地檔案完整性），任一未通過則中止佈署",
-      "files_expected": [
-        "src/public/layui/css/layui.css",
-        "src/public/layui/js/layui.js",
-        "src/public/layui/font/iconfont.eot",
-        "src/public/layui/font/iconfont.ttf",
-        "src/public/layui/font/iconfont.woff",
-        "src/public/layui/font/iconfont.woff2"
-      ]
+      "description": "建立 src/api/users.php 統一處理用戶管理的所有 API：GET list（分頁+搜尋+篩選角色，layui table 格式）、GET detail（單筆查詢）、POST create（新增用戶+密碼加密）、POST update（修改用戶資料）、POST delete（刪除用戶）。全部使用 PDO 預處理，需 session 驗證。",
+      "deliverables": ["src/api/users.php"]
+    },
+    {
+      "id": "TASK-005",
+      "title": "前端：用戶列表頁面 (user-list.html) 嵌入 index.html",
+      "assignee": "jl_ui",
+      "status": "DONE",
+      "description": "建立 src/public/user-list.html 獨立頁面，含 layui table 動態表格（顯示 id, username, role, created_at）、搜尋列、新增/編輯/刪除按鈕（layer 彈窗表單）。修改 index.html 側邊欄用戶列表項目，透過 iframe 載入 user-list.html。",
+      "deliverables": ["src/public/user-list.html", "src/public/index.html"]
     }
   ]
 }

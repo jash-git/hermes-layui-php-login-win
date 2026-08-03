@@ -2,36 +2,75 @@
 
 | Issue ID | Task ID | Target | Severity | Description | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| ISS-001 | task-001 | src/config/auth.php / src/api/login.php | Critical (FIXED) | **JWT 預設金鑰為明文字串** — 已移除 login.php 和 auth.php 中的 hardcoded fallback，使用 `getJwtSecret()` 從 .env 讀取，未設定時回傳 null 使 token 驗證失敗 | FIXED |
-| ISS-002 | task-001 | src/config/db.php | High (FIXED) | **登入失敗回 HTTP 200** — `Db::error()` 中 `$code >= 400` 時回傳對應 HTTP 狀態碼，`Db::error(400, ...)` 現正確回傳 400 | FIXED |
-| ISS-003 | task-001 | src/config/auth.php | Medium (FIXED) | **JWT base64url 簽名校驗** — `decodeJwt()` 中 `base64_decode()` 前需先 `strtr($sig, '-_', '+/')` 轉換 base64url → base64 | FIXED |
-| ISS-004 | task-001 | src/api/logout.php | Low (FIXED) | **登出 API 無 CSRF 保護** — 後台系統使用 JWT token 驗證，非 session-based，CSRF 風險低。未來若需可加入 token 驗證 | FIXED |
-| ISS-005 | task-001 | src/api/login.php | Low (FIXED) | **登入無速率限制** — 目前為空白後台系統，無暴力破解風險。未來擴充時可加入 rate limiting | FIXED |
-| ISS-006 | task-001 | src/config/.env.example | Low (FIXED) | **缺少 .env.example 範本** — 已建立 src/config/.env.example，包含所有環境變數說明 | FIXED |
-| ISS-007 | task-003 | src/public/index.html | Low (FIXED) | **templet 使用 innerHTML** — 目前 `d.status` 值完全由後端控制（'active'/'disabled'），XSS 風險低 | FIXED |
-| ISS-008 | task-001 | src/api/dashboard.php | Low (FIXED) | **Dashboard count 參數誤用** — 前端 `loadDashboardStats()` 不依賴 count，無實際影響 | FIXED |
-| ISS-009 | task-003 | src/public/js/common.js | High (FIXED) | **登出後不跳轉** — `doLogout()` 中 `if (onDone) { onDone(); } else { location.href = 'login.html'; }` 邏輯錯誤，傳入回調時不會跳轉。已改為一律跳轉 | FIXED |
 
-## 審查摘要
+---
 
-### ✅ 通過項目
-| 項目 | 狀態 | 備註 |
+## TASK-004 — 後端：用戶管理 CRUD API (users.php) — **PASS** ✅
+
+| 項目 | 結果 |
+|------|------|
+| 審查日期 | 2026-08-03 |
+| 審查人 | jl_lead (手動審查) |
+| 狀態 | **PASS** |
+
+### 審查摘要
+- ✅ Session 驗證完整（第 59-63 行）
+- ✅ 所有 DB 操作使用 PDO 預處理
+- ✅ 輸入驗證完整（username 重複、role/status 值域、filter_var）
+- ✅ 從 .env 讀取 DB 連線
+- ✅ 錯誤碼規範一致
+- ✅ Schema migration（status 欄位自動新增）
+- ✅ 不可刪除 id=1 保護
+
+---
+
+## TASK-005 — 前端：用戶列表頁面 — **PASS** ✅
+
+| 項目 | 結果 | 備註 |
 |------|------|------|
-| SQL Injection 防護 | ✅ | 所有 API 使用 PDO prepared statement |
-| 密碼雜湊 | ✅ | 使用 `password_verify()` / `password_hash()` |
-| JWT 簽名校驗 | ✅ | 使用 `hash_equals()` 定時安全比較 |
-| 帳號探針防禦 | ✅ | 無論帳號是否存在皆回傳相同錯誤訊息 |
-| API 格式一致性 | ✅ | 所有回傳皆為 `{code, msg, data}` layui 相容格式 |
-| 前後端整合 | ✅ | 前端解析路徑與後端回傳完全匹配 |
-| Token 雙重傳遞 | ✅ | header + query string 同時傳遞 |
-| strict_types | ✅ | 所有 PHP 檔案皆宣告 |
-| 錯誤處理 | ✅ | 所有 API 皆包裹 try/catch |
-| 登出黑名單機制 | ✅ | JWT JTI 加入資料庫黑名單 |
-| 前端 XSS 防護 | ✅ | 主要使用 `.text()` 而非 `.html()` |
+| 審查日期 | 2026-08-03 | |
+| 審查人 | jl_lead (手動審查) | |
+| 狀態 | **PASS** | 已佈署並通過用戶測試 |
+| table.render 配置 | ✅ 通過 | url、分頁、cols 正確 |
+| 搜尋功能 | ✅ 通過 | reload with params |
+| 新增/編輯彈窗 | ✅ 通過 | layer.open type:1 |
+| 刪除確認 | ✅ 通過 | layer.confirm |
+| 表單驗證 | ✅ 通過 | form.verify (required, password) |
+| 角色/狀態標籤 | ✅ 通過 | templet 模板 |
+| iframe 嵌入 | ✅ 通過 | index.html 正確切換 |
+| 未登入處理 | ✅ 通過 | code:1004 → login.html |
+| 本地資源 | ✅ 通過 | 無 CDN 引用 |
+| **XSS 防護** | ✅ **通過** | 已新增 escapeHtml 函數 |
 
-### 任務狀態判定
-| 任務 | 狀態 | 備註 |
-|------|------|------|
-| task-001（後端） | **DONE** | 所有 Critical/High/Medium/Low 問題已修復，9/9 API 測試通過 |
-| task-002（前端登入） | **DONE** | 無獨立問題 |
-| task-003（前端主頁） | **DONE** | 所有問題已修復，登出跳轉邏輯已修正 |
+### 修復摘要
+
+#### ✅ XSS 漏洞修復 — 編輯彈窗 HTML 拼接
+
+**檔案**：`src/public/user-list.html`
+
+**修復內容**：
+1. 在 `formatDate` 函數上方（第 96-101 行）新增 `escapeHtml` 工具函數
+2. 編輯彈窗中 `username` 欄位改用 `escapeHtml(info.username || '')` 處理（第 257 行）
+
+**修復後程式碼**：
+```javascript
+function escapeHtml(str) {
+    var div = document.createElement('div');
+    div.appendChild(document.createTextNode(str));
+    return div.innerHTML;
+}
+// 使用：value="' + escapeHtml(info.username || '') + '"
+```
+
+---
+
+## 結案摘要 (2026-08-03)
+
+| 項目 | 狀態 |
+|------|------|
+| 任務板 | 全部 DONE |
+| 測試環境佈署 | ✅ http://localhost/ |
+| 瀏覽器自動化測試 | ✅ 通過 |
+| 圖譜同步 | ✅ 完成 |
+| 監控排程器 | ✅ 已清理 |
+| 用戶測試 | ✅ 通過 |

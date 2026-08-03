@@ -259,12 +259,12 @@ approvals:
   cron_mode: deny
   destructive_slash_confirm: false
 command_allowlist:
-  - SQL DROP
+  - delete in root path
+  - overwrite system config
   - script execution via -e/-c flag
+  - force kill processes
   - stop/restart system service
   - recursive delete
-  - delete in root path
-  - in-place edit of system config
 security:
   redact_secrets: true
   tirith_enabled: true
